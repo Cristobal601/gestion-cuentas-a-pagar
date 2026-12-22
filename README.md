@@ -23,6 +23,9 @@ En una pyme típica, administración hace todo a mano: baja las facturas del mai
 | 5. Agente | Consultas de proveedores con RAG | Pendiente |
 | 6. RPA y reportes | Robot de descarga de extractos y dashboard en Power BI | Pendiente |
 
+## Documentación
+- [Proceso actual (BPMN AS-IS)](docs/procesos/README.md)
+
 ## Reglas
 - Cada tabla lleva `empresa_id` y cada consulta filtra por él.
 - Las diferencias entre clientes y bancos se resuelven con configuración.

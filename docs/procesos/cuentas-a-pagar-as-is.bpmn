@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definiciones_CxP"
+                  targetNamespace="https://github.com/Cristobal601/gestion-cuentas-a-pagar"
+                  exporter="Manual" exporterVersion="1.0">
+
+  <bpmn:collaboration id="Colaboracion_CxP">
+    <bpmn:participant id="Pool_Pyme" name="Pyme: cuentas a pagar (proceso actual)" processRef="Proceso_AsIs" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Proceso_AsIs" name="Cuentas a pagar AS-IS" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Administracion" name="Administración">
+        <bpmn:flowNodeRef>Inicio_Factura</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Descargar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Cargar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Verificar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Valida</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Reclamar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Rechazada</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Monto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Union</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Programar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Pagar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_FinDeMes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Extracto</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Conciliar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Diferencias</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Investigar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T_Reporte</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Fin_Cerrado</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Dueno" name="Dueño">
+        <bpmn:flowNodeRef>T_Aprobar</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Inicio_Factura" name="Llega factura por mail">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_1" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_Descargar" name="Descargar PDF del mail">
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Cargar" name="Cargar factura en Excel">
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Verificar" name="Verificar CUIT en ARCA y duplicados">
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Valida" name="¿Factura válida?">
+      <bpmn:incoming>F04</bpmn:incoming>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Reclamar" name="Reclamar al proveedor">
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Fin_Rechazada" name="Factura rechazada">
+      <bpmn:incoming>F07</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="GW_Monto" name="¿Supera el monto límite?">
+      <bpmn:incoming>F05</bpmn:incoming>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Aprobar" name="Aprobar pago">
+      <bpmn:incoming>F08</bpmn:incoming>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Union">
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Programar" name="Programar pago según vencimiento">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Pagar" name="Pagar en homebanking">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Timer_FinDeMes" name="Fin de mes">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TED_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:userTask id="T_Extracto" name="Descargar extracto bancario">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Conciliar" name="Conciliar extracto contra pagos">
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Diferencias" name="¿Hay diferencias?">
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Investigar" name="Investigar y corregir diferencia">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T_Reporte" name="Armar reporte mensual para el dueño">
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Fin_Cerrado" name="Mes cerrado">
+      <bpmn:incoming>F20</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="F01" sourceRef="Inicio_Factura" targetRef="T_Descargar" />
+    <bpmn:sequenceFlow id="F02" sourceRef="T_Descargar" targetRef="T_Cargar" />
+    <bpmn:sequenceFlow id="F03" sourceRef="T_Cargar" targetRef="T_Verificar" />
+    <bpmn:sequenceFlow id="F04" sourceRef="T_Verificar" targetRef="GW_Valida" />
+    <bpmn:sequenceFlow id="F05" name="Sí" sourceRef="GW_Valida" targetRef="GW_Monto" />
+    <bpmn:sequenceFlow id="F06" name="No" sourceRef="GW_Valida" targetRef="T_Reclamar" />
+    <bpmn:sequenceFlow id="F07" sourceRef="T_Reclamar" targetRef="Fin_Rechazada" />
+    <bpmn:sequenceFlow id="F08" name="Sí" sourceRef="GW_Monto" targetRef="T_Aprobar" />
+    <bpmn:sequenceFlow id="F09" name="No" sourceRef="GW_Monto" targetRef="GW_Union" />
+    <bpmn:sequenceFlow id="F10" sourceRef="T_Aprobar" targetRef="GW_Union" />
+    <bpmn:sequenceFlow id="F11" sourceRef="GW_Union" targetRef="T_Programar" />
+    <bpmn:sequenceFlow id="F12" sourceRef="T_Programar" targetRef="T_Pagar" />
+    <bpmn:sequenceFlow id="F13" sourceRef="T_Pagar" targetRef="Timer_FinDeMes" />
+    <bpmn:sequenceFlow id="F14" sourceRef="Timer_FinDeMes" targetRef="T_Extracto" />
+    <bpmn:sequenceFlow id="F15" sourceRef="T_Extracto" targetRef="T_Conciliar" />
+    <bpmn:sequenceFlow id="F16" sourceRef="T_Conciliar" targetRef="GW_Diferencias" />
+    <bpmn:sequenceFlow id="F17" name="Sí" sourceRef="GW_Diferencias" targetRef="T_Investigar" />
+    <bpmn:sequenceFlow id="F18" sourceRef="T_Investigar" targetRef="T_Conciliar" />
+    <bpmn:sequenceFlow id="F19" name="No" sourceRef="GW_Diferencias" targetRef="T_Reporte" />
+    <bpmn:sequenceFlow id="F20" sourceRef="T_Reporte" targetRef="Fin_Cerrado" />
+
+    <bpmn:textAnnotation id="Nota_Carga">
+      <bpmn:text>~5 min por factura. Errores de tipeo y facturas duplicadas.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Asoc_Carga" sourceRef="T_Cargar" targetRef="Nota_Carga" />
+    <bpmn:textAnnotation id="Nota_Conciliacion">
+      <bpmn:text>~8 h por mes, renglón por renglón. Pagos que no se encuentran.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Asoc_Conciliacion" sourceRef="T_Conciliar" targetRef="Nota_Conciliacion" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diagrama_1">
+    <bpmndi:BPMNPlane id="Plano_1" bpmnElement="Colaboracion_CxP">
+      <bpmndi:BPMNShape id="Pool_Pyme_di" bpmnElement="Pool_Pyme" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1950" height="450" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Administracion_di" bpmnElement="Lane_Administracion" isHorizontal="true">
+        <dc:Bounds x="180" y="80" width="1920" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Dueno_di" bpmnElement="Lane_Dueno" isHorizontal="true">
+        <dc:Bounds x="180" y="380" width="1920" height="150" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Inicio_Factura_di" bpmnElement="Inicio_Factura">
+        <dc:Bounds x="212" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Descargar_di" bpmnElement="T_Descargar">
+        <dc:Bounds x="290" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Cargar_di" bpmnElement="T_Cargar">
+        <dc:Bounds x="430" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Verificar_di" bpmnElement="T_Verificar">
+        <dc:Bounds x="570" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Valida_di" bpmnElement="GW_Valida" isMarkerVisible="true">
+        <dc:Bounds x="710" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Reclamar_di" bpmnElement="T_Reclamar">
+        <dc:Bounds x="685" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Rechazada_di" bpmnElement="Fin_Rechazada">
+        <dc:Bounds x="850" y="282" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Monto_di" bpmnElement="GW_Monto" isMarkerVisible="true">
+        <dc:Bounds x="900" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Aprobar_di" bpmnElement="T_Aprobar">
+        <dc:Bounds x="875" y="415" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Union_di" bpmnElement="GW_Union" isMarkerVisible="true">
+        <dc:Bounds x="1060" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Programar_di" bpmnElement="T_Programar">
+        <dc:Bounds x="1150" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Pagar_di" bpmnElement="T_Pagar">
+        <dc:Bounds x="1290" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_FinDeMes_di" bpmnElement="Timer_FinDeMes">
+        <dc:Bounds x="1430" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Extracto_di" bpmnElement="T_Extracto">
+        <dc:Bounds x="1510" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Conciliar_di" bpmnElement="T_Conciliar">
+        <dc:Bounds x="1650" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Diferencias_di" bpmnElement="GW_Diferencias" isMarkerVisible="true">
+        <dc:Bounds x="1790" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Investigar_di" bpmnElement="T_Investigar">
+        <dc:Bounds x="1765" y="260" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Reporte_di" bpmnElement="T_Reporte">
+        <dc:Bounds x="1890" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Fin_Cerrado_di" bpmnElement="Fin_Cerrado">
+        <dc:Bounds x="2040" y="162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Nota_Carga_di" bpmnElement="Nota_Carga">
+        <dc:Bounds x="430" y="5" width="190" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Asoc_Carga_di" bpmnElement="Asoc_Carga">
+        <di:waypoint x="480" y="140" />
+        <di:waypoint x="480" y="60" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Nota_Conciliacion_di" bpmnElement="Nota_Conciliacion">
+        <dc:Bounds x="1650" y="5" width="200" height="55" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Asoc_Conciliacion_di" bpmnElement="Asoc_Conciliacion">
+        <di:waypoint x="1700" y="140" />
+        <di:waypoint x="1700" y="60" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01">
+        <di:waypoint x="248" y="180" /><di:waypoint x="290" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02">
+        <di:waypoint x="390" y="180" /><di:waypoint x="430" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03">
+        <di:waypoint x="530" y="180" /><di:waypoint x="570" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04">
+        <di:waypoint x="670" y="180" /><di:waypoint x="710" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05">
+        <di:waypoint x="760" y="180" /><di:waypoint x="900" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06">
+        <di:waypoint x="735" y="205" /><di:waypoint x="735" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07">
+        <di:waypoint x="785" y="300" /><di:waypoint x="850" y="300" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08">
+        <di:waypoint x="925" y="205" /><di:waypoint x="925" y="415" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09">
+        <di:waypoint x="950" y="180" /><di:waypoint x="1060" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="975" y="455" /><di:waypoint x="1085" y="455" /><di:waypoint x="1085" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="1110" y="180" /><di:waypoint x="1150" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="1250" y="180" /><di:waypoint x="1290" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="1390" y="180" /><di:waypoint x="1430" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="1466" y="180" /><di:waypoint x="1510" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="1610" y="180" /><di:waypoint x="1650" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="1750" y="180" /><di:waypoint x="1790" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="1815" y="205" /><di:waypoint x="1815" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <di:waypoint x="1765" y="300" /><di:waypoint x="1700" y="300" /><di:waypoint x="1700" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <di:waypoint x="1840" y="180" /><di:waypoint x="1890" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
+        <di:waypoint x="1990" y="180" /><di:waypoint x="2040" y="180" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
