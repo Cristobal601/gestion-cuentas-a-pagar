@@ -1,0 +1,33 @@
+# Credenciales y variables de entorno
+.env
+.env.*
+!.env.example
+
+# Certificados y claves (ARCA)
+*.key
+*.pem
+*.crt
+*.csr
+*.p12
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Datos locales (extractos, facturas reales)
+data/privado/
+*.sqlite
+*.db
+
+# Office y Power BI temporales
+~$*
+*.pbix.bak
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
