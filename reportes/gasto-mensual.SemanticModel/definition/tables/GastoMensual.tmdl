@@ -1,0 +1,135 @@
+table GastoMensual
+	lineageTag: 8b2c0fcb-c26e-48b2-9f9d-7d2bb7221a9e
+
+	measure 'Gasto mes actual' =
+			
+			VAR m = MAX ( GastoMensual[mes] )
+			RETURN CALCULATE ( [Gasto neto], GastoMensual[mes] = m )
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 923f17bb-704a-43ad-bc72-0a7379dcd6a4
+
+	measure 'Gasto neto' = SUM ( GastoMensual[gasto_neto] )
+		formatString: \$\ #,0.###############;-\$\ #,0.###############;\$\ #,0.###############
+		lineageTag: 679abea9-7043-4124-bd08-3505f7163acd
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-AR"}
+
+	measure 'Cantidad de facturas' = SUM ( GastoMensual[facturas] )
+		formatString: 0
+		lineageTag: 04b7cf80-fe3a-4686-899e-9839626482e5
+
+	measure 'Gasto mes anterior' =
+			
+			VAR m = MAX ( GastoMensual[mes] )
+			RETURN CALCULATE ( [Gasto neto], GastoMensual[mes] = EDATE ( m, -1 ) )
+		formatString: \$\ #,0.###############;-\$\ #,0.###############;\$\ #,0.###############
+		lineageTag: ce34cef8-5ff3-4fce-b9bb-30c80e9ba9c3
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-AR"}
+
+	measure 'Variación %' = DIVIDE ( [Gasto mes actual] - [Gasto mes anterior], [Gasto mes anterior] )
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		lineageTag: aaa3e529-e494-4d6d-a80e-ea3b1fd893be
+
+	measure Título = "Gasto mensual · " & SELECTEDVALUE ( GastoMensual[empresa], "Varias empresas" )
+		lineageTag: 5e42d5f6-89bc-4682-a8bd-b0778de1cc48
+
+	column empresa
+		dataType: string
+		lineageTag: 5d670fc2-9fc1-4e61-836b-9772ac32ecc6
+		summarizeBy: none
+		sourceColumn: empresa
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 0e67887c-5072-424d-8b9e-506270987249
+		summarizeBy: none
+		sourceColumn: mes
+
+		variation Variation
+			isDefault
+			relationship: 4b383135-c6e4-4741-86f2-1e7391dd533c
+			defaultHierarchy: LocalDateTable_46e4b4db-01fc-4ff8-9343-62cbb2bc8ad9.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rubro
+		dataType: string
+		lineageTag: e9d1f78f-f9a3-4e17-b0db-8db1429ce16d
+		summarizeBy: none
+		sourceColumn: rubro
+
+		annotation SummarizationSetBy = Automatic
+
+	column facturas
+		dataType: int64
+		formatString: 0
+		lineageTag: fd6b505a-5989-44a9-9ca5-6dcb279bb97e
+		summarizeBy: sum
+		sourceColumn: facturas
+
+		annotation SummarizationSetBy = Automatic
+
+	column gasto_neto
+		dataType: decimal
+		formatString: \$\ #,0.###############;-\$\ #,0.###############;\$\ #,0.###############
+		lineageTag: 1483b099-7b3d-476b-a1be-8ae1490b02ea
+		summarizeBy: sum
+		sourceColumn: gasto_neto
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-AR"}
+
+	column impuestos
+		dataType: decimal
+		formatString: \$\ #,0.###############;-\$\ #,0.###############;\$\ #,0.###############
+		lineageTag: 86728766-08ad-47e0-b1fb-ff2162941a35
+		summarizeBy: sum
+		sourceColumn: impuestos
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-AR"}
+
+	column total_facturado
+		dataType: decimal
+		formatString: \$\ #,0.###############;-\$\ #,0.###############;\$\ #,0.###############
+		lineageTag: c4ce2c40-9971-409e-a1d9-e30c82abd20f
+		summarizeBy: sum
+		sourceColumn: total_facturado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"es-AR"}
+
+	partition GastoMensual = m
+		mode: import
+		source =
+				let
+				    Origen    = PostgreSQL.Database("localhost", "cuentas_a_pagar"),
+				    Vista     = Origen{[Schema = "cxp", Item = "v_gasto_mensual"]}[Data],
+				    Empresa   = Table.SelectRows(Vista, each [empresa_id] = EmpresaId),
+				    Columnas  = Table.SelectColumns(Empresa, {"empresa", "mes", "rubro", "facturas", "gasto_neto", "impuestos", "total_facturado"}),
+				    Tipos     = Table.TransformColumnTypes(Columnas, {
+				                    {"mes", type date},
+				                    {"facturas", Int64.Type},
+				                    {"gasto_neto", Currency.Type},
+				                    {"impuestos", Currency.Type},
+				                    {"total_facturado", Currency.Type}
+				                }),
+				    Ordenada  = Table.Sort(Tipos, {{"mes", Order.Ascending}, {"gasto_neto", Order.Descending}})
+				in
+				    Ordenada
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

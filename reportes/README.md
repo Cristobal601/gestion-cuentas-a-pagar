@@ -14,16 +14,27 @@ PostgreSQL (cxp.v_gasto_mensual) → Power Query (filtro por EmpresaId) → Powe
 ## Archivos
 | Archivo | Qué es |
 |---|---|
-| `gasto-mensual.pbix` | El reporte de Power BI |
-| `power-query/EmpresaId.pq` | Parámetro de empresa (lenguaje M) |
-| `power-query/GastoMensual.pq` | Consulta que lee la vista (lenguaje M) |
+| `gasto-mensual.pbip` | El reporte como proyecto de Power BI: se abre con doble clic |
+| `gasto-mensual.Report/` | Páginas y visuales en formato PBIR (un `visual.json` por gráfico) |
+| `gasto-mensual.SemanticModel/` | Modelo de datos en TMDL: consultas, columnas y medidas DAX |
+| `medidas.dax` | Las medidas del reporte, explicadas |
+| `power-query/` | Parámetro `EmpresaId` y consulta `GastoMensual` en lenguaje M |
 
-Las consultas se guardan también como texto porque el `.pbix` es binario y Git no muestra sus cambios.
+El reporte se guarda como proyecto (`.pbip`) y no como `.pbix`: todo queda en archivos de texto, así Git muestra qué cambió en cada visual o medida. La caché local (`.pbi/cache.abf`) queda fuera del repositorio.
+
+## Página del reporte
+- Título dinámico con el nombre de la empresa.
+- Tarjetas: gasto neto del período, gasto del último mes, variación contra el mes anterior y cantidad de facturas.
+- Columnas apiladas: gasto por mes, repartido por rubro.
+- Barras: gasto por rubro en todo el período.
+- Matriz: rubro por mes, con gasto y variación.
+
+La variación compara contra el mes calendario anterior (`EDATE`), no contra la fila anterior: si un rubro no tuvo gasto ese mes, queda vacía.
 
 ## Cómo abrirlo
 1. Crear la base y el usuario de solo lectura (ver [docs/datos](../docs/datos/README.md)) y asignarle contraseña:
    `psql -U postgres -h localhost -d cuentas_a_pagar -c "\password reporte_lectura"`
-2. Abrir `gasto-mensual.pbix` en Power BI Desktop.
+2. Abrir `gasto-mensual.pbip` en Power BI Desktop.
 3. Si pide credenciales: pestaña **Base de datos**, usuario `reporte_lectura`.
 4. **Inicio → Actualizar**.
 

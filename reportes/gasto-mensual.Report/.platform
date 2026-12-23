@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "gasto-mensual"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1537513f-e098-470d-87dd-b55d949d25d1"
+  }
+}

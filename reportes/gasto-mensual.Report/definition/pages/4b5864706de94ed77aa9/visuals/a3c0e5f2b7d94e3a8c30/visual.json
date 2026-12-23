@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a3c0e5f2b7d94e3a8c30",
+  "position": {
+    "x": 970,
+    "y": 105,
+    "z": 3000,
+    "height": 150,
+    "width": 455,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "Variación %"
+                }
+              },
+              "queryRef": "GastoMensual.Variación %",
+              "nativeQueryRef": "Variación %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "c1e8a4b0d3f94c7e0f60",
+  "position": {
+    "x": 1140,
+    "y": 270,
+    "z": 6000,
+    "height": 440,
+    "width": 760,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "rubro"
+                }
+              },
+              "queryRef": "GastoMensual.rubro",
+              "nativeQueryRef": "rubro"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "Gasto neto"
+                }
+              },
+              "queryRef": "GastoMensual.Gasto neto",
+              "nativeQueryRef": "Gasto neto"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

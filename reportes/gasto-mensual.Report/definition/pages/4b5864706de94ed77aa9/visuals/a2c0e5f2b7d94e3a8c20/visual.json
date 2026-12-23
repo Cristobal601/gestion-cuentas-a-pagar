@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "a2c0e5f2b7d94e3a8c20",
+  "position": {
+    "x": 495,
+    "y": 105,
+    "z": 2000,
+    "height": 150,
+    "width": 455,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "Gasto mes actual"
+                }
+              },
+              "queryRef": "GastoMensual.Gasto mes actual",
+              "nativeQueryRef": "Gasto mes actual"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,32 @@
+// Medidas DAX del reporte de gasto mensual (tabla GastoMensual).
+// Se crean en Power BI con Inicio -> Nueva medida, una por vez.
+
+Gasto neto =
+SUM ( GastoMensual[gasto_neto] )
+
+// No puede llamarse "Facturas": DAX no distingue mayúsculas y ya existe la columna "facturas".
+Cantidad de facturas =
+SUM ( GastoMensual[facturas] )
+
+// Último mes visible en el contexto (en una tarjeta: el último mes con datos).
+Mes actual =
+MAX ( GastoMensual[mes] )
+
+Gasto mes actual =
+VAR m = MAX ( GastoMensual[mes] )
+RETURN
+    CALCULATE ( [Gasto neto], GastoMensual[mes] = m )
+
+// Compara contra el mes calendario anterior, no contra la fila anterior:
+// si un rubro no tuvo gasto ese mes, devuelve vacío en lugar de un mes más viejo.
+Gasto mes anterior =
+VAR m = MAX ( GastoMensual[mes] )
+RETURN
+    CALCULATE ( [Gasto neto], GastoMensual[mes] = EDATE ( m, -1 ) )
+
+Variación % =
+DIVIDE ( [Gasto mes actual] - [Gasto mes anterior], [Gasto mes anterior] )
+
+// Título dinámico: cambia solo cuando se cambia el parámetro EmpresaId.
+Título =
+"Gasto mensual · " & SELECTEDVALUE ( GastoMensual[empresa], "Varias empresas" )

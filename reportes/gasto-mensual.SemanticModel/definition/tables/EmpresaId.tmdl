@@ -1,0 +1,25 @@
+table EmpresaId
+	lineageTag: dbb2c443-ed27-4fb8-9b96-7f11797313c2
+
+	column EmpresaId
+		dataType: double
+		lineageTag: 6764d995-90b0-43fa-9c91-0f1629580f3e
+		summarizeBy: count
+		sourceColumn: EmpresaId
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition EmpresaId = m
+		mode: import
+		source =
+				let
+				    Origen = 1 meta [IsParameterQuery = true, Type = "Number", IsParameterQueryRequired = true]
+				in
+				    Origen
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Number
+

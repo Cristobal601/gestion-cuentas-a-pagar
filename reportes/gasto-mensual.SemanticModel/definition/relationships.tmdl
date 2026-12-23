@@ -1,0 +1,5 @@
+relationship 4b383135-c6e4-4741-86f2-1e7391dd533c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: GastoMensual.mes
+	toColumn: LocalDateTable_46e4b4db-01fc-4ff8-9343-62cbb2bc8ad9.Date
+

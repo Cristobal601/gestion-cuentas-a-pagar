@@ -31,3 +31,7 @@ data/privado/
 Thumbs.db
 .vscode/
 .idea/
+
+# Power BI Project (.pbip): cache y configuración local
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

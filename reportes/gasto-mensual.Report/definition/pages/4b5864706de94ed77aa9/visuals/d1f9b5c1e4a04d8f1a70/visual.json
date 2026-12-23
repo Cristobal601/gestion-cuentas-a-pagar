@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "d1f9b5c1e4a04d8f1a70",
+  "position": {
+    "x": 20,
+    "y": 725,
+    "z": 7000,
+    "height": 335,
+    "width": 1880,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "rubro"
+                }
+              },
+              "queryRef": "GastoMensual.rubro",
+              "nativeQueryRef": "rubro"
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "mes"
+                }
+              },
+              "queryRef": "GastoMensual.mes",
+              "nativeQueryRef": "mes"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "Gasto neto"
+                }
+              },
+              "queryRef": "GastoMensual.Gasto neto",
+              "nativeQueryRef": "Gasto neto"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "GastoMensual"
+                    }
+                  },
+                  "Property": "Variación %"
+                }
+              },
+              "queryRef": "GastoMensual.Variación %",
+              "nativeQueryRef": "Variación %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

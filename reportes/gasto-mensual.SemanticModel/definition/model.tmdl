@@ -1,0 +1,22 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-AR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["EmpresaId","GastoMensual"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table EmpresaId
+ref table GastoMensual
+ref table DateTableTemplate_3f747ccb-206e-4803-8bb5-7750741f34c1
+ref table LocalDateTable_46e4b4db-01fc-4ff8-9343-62cbb2bc8ad9
+
+ref cultureInfo es-ES
+
