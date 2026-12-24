@@ -1,0 +1,9 @@
+[project]
+name = "gestion-cuentas-a-pagar"
+version = "0.2.0"
+description = "Automatización del circuito de cuentas a pagar de una pyme"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

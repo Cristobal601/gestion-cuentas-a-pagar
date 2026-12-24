@@ -1,0 +1,36 @@
+# Formato del extracto que exporta el homebanking del Banco de prueba A.
+# Para sumar un banco nuevo se copia este archivo y se ajustan los valores:
+# no hace falta tocar código.
+
+nombre: Banco de prueba A
+
+archivo:
+  tipo: csv              # csv o excel
+  separador: ";"
+  encoding: utf-8
+  filas_a_saltar: 0      # filas de título antes de los encabezados
+
+# nombre interno: encabezado tal como aparece en el archivo del banco
+columnas:
+  fecha: Fecha
+  descripcion: Concepto
+  referencia: Nro. Comprobante
+  importe: Importe       # una sola columna, débitos en negativo
+
+formato_fecha: "%d/%m/%Y"
+
+numeros:
+  separador_decimal: ","
+  separador_miles: "."
+
+# Días que puede tardar el banco en registrar un pago (fines de semana, feriados).
+tolerancia_dias: 3
+
+# Movimientos que no son pagos a proveedores. Se prueban en orden; gana el primero.
+clasificacion:
+  - patron: 'COMISION|MANTENIMIENTO'
+    categoria: Gasto bancario
+  - patron: 'LEY 25413|IMP\.? ?DEB'
+    categoria: Impuesto a los débitos y créditos
+  - patron: 'ACREDITACION|COBRANZA'
+    categoria: Cobranza de clientes

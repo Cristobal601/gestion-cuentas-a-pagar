@@ -17,7 +17,7 @@ En una pyme típica, administración hace todo a mano: baja las facturas del mai
 | Etapa | Pieza | Estado |
 |---|---|---|
 | 1. Datos | Base multiempresa y reporte mensual de gastos (Power Query, SQL) | [Terminada](docs/etapa-1/README.md) |
-| 2. Python | Conciliación bancaria y validación de CUIT | Pendiente |
+| 2. Python | Conciliación bancaria y validación de CUIT | En curso |
 | 3. Orquestación | Facturas por mail con n8n o Power Automate | Pendiente |
 | 4. IA | Extracción de datos de facturas PDF | Pendiente |
 | 5. Agente | Consultas de proveedores con RAG | Pendiente |

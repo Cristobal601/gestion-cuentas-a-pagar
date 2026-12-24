@@ -1,0 +1,29 @@
+# Formato del extracto que exporta el homebanking del Banco de prueba B.
+# Distinto al A: es un Excel con títulos arriba, débitos y créditos en columnas
+# separadas y fechas guardadas como fecha de Excel.
+
+nombre: Banco de prueba B
+
+archivo:
+  tipo: excel
+  hoja: Movimientos
+  filas_a_saltar: 4      # título, cuenta, período y una fila en blanco
+
+columnas:
+  fecha: Fecha Mov.
+  descripcion: Descripción
+  referencia: Referencia
+  debito: Débito         # importes positivos
+  credito: Crédito
+
+# Sin formato_fecha: las fechas ya vienen como fecha de Excel.
+
+tolerancia_dias: 3
+
+clasificacion:
+  - patron: 'COMISION'
+    categoria: Gasto bancario
+  - patron: 'LEY 25413|IMPUESTO DEB'
+    categoria: Impuesto a los débitos y créditos
+  - patron: 'CREDITO TRANSF|DEPOSITO'
+    categoria: Cobranza de clientes
