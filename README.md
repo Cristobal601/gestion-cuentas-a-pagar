@@ -23,6 +23,13 @@ En una pyme típica, administración hace todo a mano: baja las facturas del mai
 | 5. Agente | Consultas de proveedores con RAG | Pendiente |
 | 6. RPA y reportes | Robot de descarga de extractos y dashboard en Power BI | Pendiente |
 
+## Conciliación bancaria
+1. `python -m conciliacion --empresa 1 --cuenta 1 --formato banco_prueba_a --extracto <archivo>` genera un Excel con la propuesta. Solo lee la base.
+2. Una persona revisa la hoja Conciliados, marca Sí en la columna `¿Aprobar?` y guarda.
+3. `python -m conciliacion.registrar <planilla.xlsx>` registra solo lo aprobado, con otro usuario de base. Es todo o nada y se puede repetir sin duplicar.
+
+Los usuarios se crean con `sql/06_rol_conciliacion.sql` y `sql/07_rol_registro.sql`.
+
 ## Documentación
 - [Proceso actual (BPMN AS-IS)](docs/procesos/README.md)
 

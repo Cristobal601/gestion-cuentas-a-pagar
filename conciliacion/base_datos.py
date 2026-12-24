@@ -6,14 +6,14 @@ from datetime import date
 
 import pandas as pd
 from dotenv import load_dotenv
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Connection, Engine, create_engine, text
 
 
-def crear_motor() -> Engine:
+def crear_motor(variable: str = "DATABASE_URL") -> Engine:
     load_dotenv()
-    url = os.environ.get("DATABASE_URL")
+    url = os.environ.get(variable)
     if not url:
-        raise RuntimeError("Falta DATABASE_URL. Copiá .env.example a .env y completalo.")
+        raise RuntimeError(f"Falta {variable} en .env. Mirá .env.example.")
     # SQLAlchemy necesita saber qué driver usar: psycopg 3.
     if url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url.removeprefix("postgresql://")
@@ -68,3 +68,97 @@ def obtener_pagos(motor: Engine, empresa_id: int, cuenta_id: int, desde: date, h
         pagos = pd.read_sql(consulta, conexion, params=parametros)
     pagos["importe"] = pagos["centavos"] / 100
     return pagos
+
+
+def obtener_importes(conexion: Connection, empresa_id: int, cuenta_id: int, pagos: list[int]) -> dict[int, int]:
+    """Importe en centavos de cada pago pedido, si es de esa empresa y esa cuenta."""
+    consulta = text(
+        """
+        SELECT id, (importe * 100)::bigint AS centavos
+        FROM cxp.pago
+        WHERE empresa_id = :empresa_id AND cuenta_bancaria_id = :cuenta_id AND id = ANY(:pagos)
+        """
+    )
+    filas = conexion.execute(consulta, {"empresa_id": empresa_id, "cuenta_id": cuenta_id, "pagos": pagos})
+    return {fila.id: fila.centavos for fila in filas}
+
+
+def registrar_movimiento(conexion: Connection, empresa_id: int, cuenta_id: int, par: dict) -> str:
+    """Vincula un movimiento del banco con su pago. Devuelve qué hizo.
+
+    Si el movimiento ya estaba importado sin conciliar, completa pago_id; si no, lo inserta.
+    """
+    datos = {
+        "empresa_id": empresa_id,
+        "cuenta_id": cuenta_id,
+        "pago_id": par["pago_id"],
+        "fecha": par["fecha"],
+        "descripcion": par["descripcion"],
+        "referencia": par["referencia"] or None,
+        "centavos": par["centavos"],
+    }
+    mismo_movimiento = """
+        cuenta_bancaria_id = :cuenta_id AND fecha = :fecha AND descripcion = :descripcion
+        AND importe = CAST(:centavos AS numeric) / 100
+        AND (referencia IS NULL OR referencia = :referencia)
+    """
+    previo = conexion.execute(
+        text(
+            f"""
+            SELECT ({mismo_movimiento}) IS TRUE AS coincide
+            FROM cxp.movimiento_bancario
+            WHERE empresa_id = :empresa_id AND pago_id = :pago_id
+            """
+        ),
+        datos,
+    ).first()
+    if previo is not None:
+        if previo.coincide:
+            return "ya estaba registrado"
+        raise ValueError(f"el pago {par['pago_id']} ya está conciliado con otro movimiento")
+
+    actualizado = conexion.execute(
+        text(
+            f"""
+            UPDATE cxp.movimiento_bancario SET pago_id = :pago_id
+            WHERE empresa_id = :empresa_id AND pago_id IS NULL AND id = (
+                SELECT id FROM cxp.movimiento_bancario
+                WHERE empresa_id = :empresa_id AND pago_id IS NULL AND {mismo_movimiento}
+                ORDER BY referencia NULLS LAST, id
+                LIMIT 1
+                FOR UPDATE
+            )
+            """
+        ),
+        datos,
+    )
+    if actualizado.rowcount:
+        return "conciliado (el movimiento ya estaba importado)"
+
+    # Si ese movimiento del banco ya está vinculado a otro pago, no se inserta de nuevo.
+    # Solo se puede asegurar cuando el banco informa número de comprobante.
+    ocupado = conexion.execute(
+        text(
+            """
+            SELECT pago_id FROM cxp.movimiento_bancario
+            WHERE empresa_id = :empresa_id AND cuenta_bancaria_id = :cuenta_id AND fecha = :fecha
+              AND descripcion = :descripcion AND importe = CAST(:centavos AS numeric) / 100
+              AND referencia = :referencia
+            """
+        ),
+        datos,
+    ).first()
+    if ocupado is not None:
+        raise ValueError(f"el movimiento de la fila {par['fila']} ya está conciliado con el pago {ocupado.pago_id}")
+
+    conexion.execute(
+        text(
+            """
+            INSERT INTO cxp.movimiento_bancario
+                (empresa_id, cuenta_bancaria_id, fecha, descripcion, importe, referencia, pago_id)
+            VALUES (:empresa_id, :cuenta_id, :fecha, :descripcion, CAST(:centavos AS numeric) / 100, :referencia, :pago_id)
+            """
+        ),
+        datos,
+    )
+    return "conciliado (movimiento nuevo)"

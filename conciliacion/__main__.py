@@ -2,8 +2,9 @@
     python -m conciliacion --empresa 1 --cuenta 1 --formato banco_prueba_a \
         --extracto data/ejemplos/extractos/banco_a_distribuidora_2026-11_2026-12.csv
 
-Solo lee la base: no modifica pagos ni movimientos. El Excel es una propuesta
-que revisa una persona antes de registrar nada.
+Solo lee la base: no modifica pagos ni movimientos. El Excel es una propuesta:
+una persona marca Sí en la columna ¿Aprobar? de la hoja Conciliados y después
+se registra con python -m conciliacion.registrar.
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from .configuracion import ErrorConfiguracion, cargar_formato
 from .excel import escribir_excel
 from .extracto import leer_extracto
 from .motor import conciliar
+from .planilla import huella, tiene_aprobaciones
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,8 +63,19 @@ def main(argv: list[str] | None = None) -> int:
         "Período": f"{desde:%d/%m/%Y} al {hasta:%d/%m/%Y}",
         "Extracto": args.extracto.name,
     }
+    control = {
+        "empresa_id": args.empresa,
+        "cuenta_id": args.cuenta,
+        "formato": args.formato,
+        "extracto": str(args.extracto.resolve()),
+        "sha256": huella(args.extracto),
+    }
     try:
-        ruta = escribir_excel(resultado, args.salida / nombre, encabezado)
+        destino = args.salida / nombre
+        if destino.exists() and tiene_aprobaciones(destino):
+            print(f"Error: {destino} ya tiene aprobaciones marcadas. Movelo o usá otra carpeta con --salida.", file=sys.stderr)
+            return 1
+        ruta = escribir_excel(resultado, destino, encabezado, control)
     except PermissionError:
         print(f"Error: no se pudo escribir {args.salida / nombre}. ¿Está abierto en Excel?", file=sys.stderr)
         return 1

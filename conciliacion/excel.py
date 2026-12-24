@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.worksheet import Worksheet
 
 from .motor import Resultado
@@ -15,9 +16,14 @@ FORMATO_PESOS = '#,##0.00;[Red]-#,##0.00'
 FORMATO_FECHA = "DD/MM/YYYY"
 RELLENO_ENCABEZADO = PatternFill("solid", fgColor="1F4E78")
 RELLENO_ALERTA = PatternFill("solid", fgColor="FCE4D6")
+RELLENO_COMPLETAR = PatternFill("solid", fgColor="FFF2CC")
+
+HOJA_CONCILIADOS = "Conciliados"
+HOJA_CONTROL = "Control"  # oculta: la usa el comando que registra
 
 # Nombre interno -> (encabezado en el Excel, ancho, formato)
 COLUMNAS = {
+    "aprobar": ("¿Aprobar?", 12, None),
     "fila_extracto": ("Fila extracto", 12, None),
     "fila": ("Fila extracto", 12, None),
     "fecha_movimiento": ("Fecha banco", 12, FORMATO_FECHA),
@@ -42,14 +48,17 @@ COLUMNAS = {
 }
 
 
-def escribir_excel(resultado: Resultado, ruta: Path, encabezado: dict[str, str]) -> Path:
+def escribir_excel(resultado: Resultado, ruta: Path, encabezado: dict[str, str], control: dict) -> Path:
     ruta.parent.mkdir(parents=True, exist_ok=True)
     resumen = resultado.resumen()
     movimientos = resultado.movimientos_sin_pago.copy()
     movimientos["requiere_revision"] = movimientos["requiere_revision"].map({True: "Sí", False: "No"})
 
+    conciliados = resultado.conciliados.copy()
+    conciliados.insert(0, "aprobar", None)  # la completa la persona que revisa
+
     hojas = {
-        "Conciliados": resultado.conciliados,
+        HOJA_CONCILIADOS: conciliados,
         "A revisar": resultado.a_revisar,
         "Pagos sin movimiento": resultado.pagos_sin_movimiento,
         "Movimientos sin pago": movimientos,
@@ -67,7 +76,24 @@ def escribir_excel(resultado: Resultado, ruta: Path, encabezado: dict[str, str])
             if hoja.cell(fila, columna_revisar).value == "Sí":
                 for celda in hoja[fila]:
                     celda.fill = RELLENO_ALERTA
+
+        _columna_aprobar(escritor.sheets[HOJA_CONCILIADOS])
+        hoja_control = escritor.book.create_sheet(HOJA_CONTROL)
+        for par in control.items():
+            hoja_control.append(par)
+        hoja_control.sheet_state = "hidden"
     return ruta
+
+
+def _columna_aprobar(hoja: Worksheet) -> None:
+    if hoja.max_row < 2:
+        return
+    lista = DataValidation(type="list", formula1='"Sí,No"', allow_blank=True, showErrorMessage=True)
+    lista.error = "Elegí Sí o No"
+    hoja.add_data_validation(lista)
+    lista.add(f"A2:A{hoja.max_row}")
+    for fila in range(2, hoja.max_row + 1):
+        hoja.cell(fila, 1).fill = RELLENO_COMPLETAR
 
 
 def _hoja_resumen(escritor: pd.ExcelWriter, resumen: pd.DataFrame, encabezado: dict[str, str]) -> None:
