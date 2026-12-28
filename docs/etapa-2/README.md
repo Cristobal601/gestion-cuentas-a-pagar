@@ -2,7 +2,7 @@
 
 **Herramientas:** Python 3.13 · pandas · openpyxl · SQLAlchemy y psycopg 3 · PostgreSQL 17 · SOAP y firma CMS (ARCA) · pytest
 
-**Estado:** código terminado. Falta la primera consulta al padrón con un certificado propio de homologación ([pasos](certificado-arca.md)).
+**Estado:** terminada y probada contra el padrón de homologación con un certificado propio ([pasos](certificado-arca.md)).
 
 ## El problema
 Una vez por mes, administración compara línea por línea el extracto del banco con los pagos registrados: unas 8 horas por mes. Además, cada proveedor nuevo se busca a mano en ARCA, unos 2 minutos por factura, y un CUIT mal tipeado puede pasar sin que nadie lo note.
@@ -56,9 +56,9 @@ Los valores de "antes" son referencias de mercado. Los extractos de ejemplo son 
 - 62 tests con `pytest`, sin base ni internet: ARCA está simulada.
 - El cálculo del dígito en Python y en SQL, comparado en 5.000 casos: dan lo mismo.
 - `sql/08_validacion_cuit.sql` y `python -m arca` completos sobre una base temporal, con el padrón simulado.
-- La firma contra el WSAA real de homologación: leyó el mensaje y rechazó solo el certificado, que era uno de prueba sin validez.
+- El circuito real en homologación (28/12/2026), con certificado propio: el WSAA entregó el ticket y el padrón A13 contestó por los cuatro proveedores de la empresa 1. Son ficticios y figuran como `no_encontrado`, que es lo esperado.
 
-**Pendiente:** consultar el padrón real. El 28/12/2026 el servidor de homologación respondía con error o no contestaba.
+**Sin probar contra el servidor real:** las respuestas `activo` e `inactivo`, que solo se verificaron con el padrón simulado. Hace falta un CUIT que exista en la base de homologación.
 
 ## Cómo probarlo
 ```bash
