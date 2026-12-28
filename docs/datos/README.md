@@ -128,6 +128,7 @@ Probado en PostgreSQL 17.12. La base rechaza:
 | Factura de una empresa con proveedor de otra | clave foránea compuesta |
 | Pago aplicado a una factura de otra empresa | clave foránea compuesta |
 | CUIT con formato inválido | `proveedor_cuit_check` |
+| CUIT con dígito verificador incorrecto (etapa 2, `sql/08_validacion_cuit.sql`) | `ck_proveedor_cuit_digito`, `ck_empresa_cuit_digito` |
 | Factura rechazada sin motivo | `ck_factura_rechazo_con_motivo` |
 | Vencimiento anterior a la emisión | `ck_factura_vencimiento` |
 

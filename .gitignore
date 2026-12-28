@@ -35,3 +35,6 @@ Thumbs.db
 # Power BI Project (.pbip): cache y configuración local
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
+
+# Excels generados por los scripts
+data/salida/
